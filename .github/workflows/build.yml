@@ -23,8 +23,8 @@ permissions:
   contents: read
 
 env:
-  VERSION: "3.1.11"
-  OUTPUT_NAME: "SF_RykenSlimeCustomizer3.1.11.jar"
+  VERSION: "3.1.12"
+  OUTPUT_NAME: "SF_RykenSlimeCustomizer3.1.12.jar"
 
 jobs:
   build:
@@ -76,7 +76,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import struct, zipfile
-          jar = 'dist/SF_RykenSlimeCustomizer3.1.11.jar'
+          jar = 'dist/SF_RykenSlimeCustomizer3.1.12.jar'
           max_major = 0
           with zipfile.ZipFile(jar) as zf:
               for name in zf.namelist():
@@ -103,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ci-evidence
-          ./gradlew clean compileJava test --stacktrace --no-daemon --warning-mode all -PpaperVersion=26.3.build.205-stable -PtargetJvm=25 2>&1 | tee ci-evidence/26.3-compile.log
+          ./gradlew clean compileJava test --stacktrace --no-daemon --warning-mode all -PpaperVersion=26.3.build.270-stable -PtargetJvm=25 2>&1 | tee ci-evidence/26.3-compile.log
 
       - name: Retain exact-head compiler and build warnings
         if: always()
@@ -127,8 +127,11 @@ jobs:
           from pathlib import Path
           text=Path('.github/workflows/build.yml').read_text()
           assert ('--'+'clobber') not in text
-          assert '26.3.build.205-stable' in text
+          assert '26.3.build.270-stable' in text
           assert "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true" in text
+          assert "[release-ryken-3.1.12]" in text
+          assert "--verify-tag" in text
+          assert "HTTP 404" in text
           print('Immutable-release and stable-Paper checks passed')
           PY
 
@@ -136,7 +139,10 @@ jobs:
   publish:
     name: Publish immutable RykenSlimeCustomizer release
     needs: build
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+       contains(github.event.head_commit.message, '[release-ryken-3.1.12]'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -160,8 +166,15 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           CURRENT_MAIN="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           test "$CURRENT_MAIN" = "$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            test "$VERSION" = '3.1.12'
+            git log -1 --format=%B | grep -Fq '[release-ryken-3.1.12]'
+            CONFIRM_VERSION="$VERSION"
+          else
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          fi
           test "$CONFIRM_VERSION" = "$VERSION"
-          grep -Fq 'version = "3.1.11"' build.gradle.kts
+          grep -Fq 'version = "3.1.12"' build.gradle.kts
           test -s "dist/$OUTPUT_NAME"
           unzip -tqq "dist/$OUTPUT_NAME"
           TAG="v$VERSION"
@@ -181,7 +194,18 @@ jobs:
           set -euo pipefail
           TAG="${{ steps.release.outputs.tag }}"
           test -n "$TAG"
-          gh release create "$TAG" "dist/$OUTPUT_NAME" --repo "$GITHUB_REPOSITORY" \
+          for endpoint in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
+            if gh api "repos/$GITHUB_REPOSITORY/$endpoint" >/dev/null 2>"$RUNNER_TEMP/release-absence.err"; then
+              echo "Refusing to reuse existing tag or release" >&2
+              exit 1
+            elif ! grep -Fq 'HTTP 404' "$RUNNER_TEMP/release-absence.err"; then
+              cat "$RUNNER_TEMP/release-absence.err" >&2
+              exit 1
+            fi
+          done
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" >/dev/null
+          gh release create "$TAG" "dist/$OUTPUT_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "SF_RykenSlimeCustomizer $TAG" \
             --notes "Validated Java 21 Slimefun Legacy build with Paper 1.21.11/26.2/26.3 source compatibility. All previous tags and release assets remain unchanged."
       - name: Compare release digest and redownloaded JAR bytes
