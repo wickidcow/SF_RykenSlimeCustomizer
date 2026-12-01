@@ -145,6 +145,7 @@ public final class RykenSlimefunCustomizer extends JavaPlugin implements Slimefu
     @Override
     public void onEnable() {
         INSTANCE = this;
+        getLogger().info("✦ 🛠 Loading RykenSlimeCustomizer... ✦ | Maintained by wickidcow");
 
         if (Boolean.TRUE.equals(AdventureProperties.TEXT_WARN_WHEN_LEGACY_FORMATTING_DETECTED.value())) {
             Debug.warn("=======================================================================");
