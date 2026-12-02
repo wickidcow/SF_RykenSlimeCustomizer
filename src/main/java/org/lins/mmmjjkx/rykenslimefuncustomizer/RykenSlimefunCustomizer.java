@@ -145,7 +145,7 @@ public final class RykenSlimefunCustomizer extends JavaPlugin implements Slimefu
     @Override
     public void onEnable() {
         INSTANCE = this;
-        getLogger().info("✦ 🛠 Loading RykenSlimeCustomizer... ✦ | Maintained by wickidcow");
+        getLogger().info("✦ 🛠 Loading RykenSlimeCustomizer... ✦ | Maintained by wickidcow | Support: " + getBugTrackerURL());
 
         if (Boolean.TRUE.equals(AdventureProperties.TEXT_WARN_WHEN_LEGACY_FORMATTING_DETECTED.value())) {
             Debug.warn("=======================================================================");
@@ -198,8 +198,8 @@ public final class RykenSlimefunCustomizer extends JavaPlugin implements Slimefu
         Debug.info("============================");
         Debug.info("RykenSlimefunCustomizer loaded successfully!");
         Debug.info("Original author: lijinhong11");
-        Debug.info("Maintainer: balugaq");
-        Debug.info("Project: https://github.com/balugaq/RykenSlimeCustomizer");
+        Debug.info("Upstream maintainer: balugaq");
+        Debug.info("Upstream project: https://github.com/balugaq/RykenSlimeCustomizer");
         Debug.info("============================");
     }
 
@@ -331,7 +331,7 @@ public final class RykenSlimefunCustomizer extends JavaPlugin implements Slimefu
 
     @Override
     public String getBugTrackerURL() {
-        return "https://github.com/balugaq/RykenSlimeCustomizer/issues";
+        return "https://github.com/wickidcow/SF_RykenSlimeCustomizer/issues";
     }
 
     private void setupLibraries() {

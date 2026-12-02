@@ -106,9 +106,9 @@ class CompilerDiagnosticsPolicy(unittest.TestCase):
         publisher = self.workflow.split("\n  publish:\n", 1)[1]
         self.assertIn("needs: build", publisher)
         self.assertIn("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true", publisher)
-        self.assertIn("    if: >-\n      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true) ||\n      (github.event_name == 'push' && github.ref == 'refs/heads/main' &&\n       contains(github.event.head_commit.message, '[release-ryken-3.1.12]'))", publisher)
+        self.assertIn("    if: >-\n      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true) ||\n      (github.event_name == 'push' && github.ref == 'refs/heads/main' &&\n       contains(github.event.head_commit.message, '[release-ryken-3.1.13]'))", publisher)
         self.assertIn('test "$CONFIRM_VERSION" = "$VERSION"', publisher)
-        self.assertIn("git log -1 --format=%B | grep -Fq '[release-ryken-3.1.12]'", publisher)
+        self.assertIn("git log -1 --format=%B | grep -Fq '[release-ryken-3.1.13]'", publisher)
         self.assertIn("HTTP 404", publisher)
         self.assertIn("--verify-tag", publisher)
         self.assertIn('cmp "dist/$OUTPUT_NAME" "verified/$OUTPUT_NAME"', publisher)
