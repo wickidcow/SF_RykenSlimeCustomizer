@@ -23,8 +23,8 @@ permissions:
   contents: read
 
 env:
-  VERSION: "3.1.12"
-  OUTPUT_NAME: "SF_RykenSlimeCustomizer3.1.12.jar"
+  VERSION: "3.1.13"
+  OUTPUT_NAME: "SF_RykenSlimeCustomizer3.1.13.jar"
 
 jobs:
   build:
@@ -76,7 +76,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import struct, zipfile
-          jar = 'dist/SF_RykenSlimeCustomizer3.1.12.jar'
+          jar = 'dist/SF_RykenSlimeCustomizer3.1.13.jar'
           max_major = 0
           with zipfile.ZipFile(jar) as zf:
               for name in zf.namelist():
@@ -129,7 +129,7 @@ jobs:
           assert ('--'+'clobber') not in text
           assert '26.3.build.270-stable' in text
           assert "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true" in text
-          assert "[release-ryken-3.1.12]" in text
+          assert "[release-ryken-3.1.13]" in text
           assert "--verify-tag" in text
           assert "HTTP 404" in text
           print('Immutable-release and stable-Paper checks passed')
@@ -142,7 +142,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true) ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-       contains(github.event.head_commit.message, '[release-ryken-3.1.12]'))
+       contains(github.event.head_commit.message, '[release-ryken-3.1.13]'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -167,14 +167,14 @@ jobs:
           CURRENT_MAIN="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           test "$CURRENT_MAIN" = "$GITHUB_SHA"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            test "$VERSION" = '3.1.12'
-            git log -1 --format=%B | grep -Fq '[release-ryken-3.1.12]'
+            test "$VERSION" = '3.1.13'
+            git log -1 --format=%B | grep -Fq '[release-ryken-3.1.13]'
             CONFIRM_VERSION="$VERSION"
           else
             test "$GITHUB_EVENT_NAME" = workflow_dispatch
           fi
           test "$CONFIRM_VERSION" = "$VERSION"
-          grep -Fq 'version = "3.1.12"' build.gradle.kts
+          grep -Fq 'version = "3.1.13"' build.gradle.kts
           test -s "dist/$OUTPUT_NAME"
           unzip -tqq "dist/$OUTPUT_NAME"
           TAG="v$VERSION"
@@ -207,7 +207,7 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" >/dev/null
           gh release create "$TAG" "dist/$OUTPUT_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "SF_RykenSlimeCustomizer $TAG" \
-            --notes "Validated Java 21 Slimefun Legacy build with Paper 1.21.11/26.2/26.3 source compatibility. All previous tags and release assets remain unchanged."
+            --notes "Corrects maintained tracker and startup support links while preserving original and upstream credits. Validated Java 21 Slimefun Legacy build with Paper 1.21.11/26.2/26.3 source compatibility. All previous tags and release assets remain unchanged."
       - name: Compare release digest and redownloaded JAR bytes
         env:
           GH_TOKEN: ${{ github.token }}
