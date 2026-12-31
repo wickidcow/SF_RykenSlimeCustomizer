@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.github.wickidcow"
-version = "3.1.13"
+version = "3.1.14"
 
 val archiveName = "SF_RykenSlimeCustomizer"
 val slimefunLegacyVersion = "4.1.58"
