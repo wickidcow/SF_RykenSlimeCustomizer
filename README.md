@@ -14,7 +14,7 @@ The Bukkit plugin identity remains `RykenSlimefunCustomizer` so existing RSC pro
 
 ## Release JAR
 
-`SF_RykenSlimeCustomizer3.1.11.jar`
+`SF_RykenSlimeCustomizer3.1.14.jar`
 
 ## Upstream
 
