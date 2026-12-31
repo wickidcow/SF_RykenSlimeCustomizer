@@ -60,6 +60,7 @@ jobs:
           mkdir -p dist
           JAR="build/libs/${OUTPUT_NAME}"
           test -s "$JAR"
+          java -cp "$JAR" scripts/VerifyPalette.java
           cp "$JAR" "dist/${OUTPUT_NAME}"
           unzip -tqq "dist/${OUTPUT_NAME}"
           sha256sum "dist/${OUTPUT_NAME}"

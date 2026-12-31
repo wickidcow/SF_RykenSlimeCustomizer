@@ -790,22 +790,20 @@ public class CMIChatColor {
             return null;
         }
         double distance = Double.MAX_VALUE;
-        for (Entry<String, CMIChatColor> one : CUSTOM_BY_HEX.entrySet()) {
-
-            java.awt.Color c1 = new java.awt.Color(
-                    Integer.valueOf(one.getValue().hexCode.substring(0, 2), 16),
-                    Integer.valueOf(one.getValue().hexCode.substring(2, 4), 16),
-                    Integer.valueOf(one.getValue().hexCode.substring(4, 6), 16));
-
-            int red1 = c1.getRed();
+        // The constructor already parsed each palette entry. Reuse those channels
+        // for the startup color cache and subsequent lookups.
+        for (CMIChatColor candidate : CUSTOM_BY_HEX.values()) {
+            // getClosestVanilla also caches vanilla aliases here, without a custom hex code.
+            if (candidate.hexCode == null) continue;
+            int red1 = candidate.redChannel;
             int red2 = c2.getRed();
             int rmean = (red1 + red2) >> 1;
             int r = red1 - red2;
-            int g = c1.getGreen() - c2.getGreen();
-            int b = c1.getBlue() - c2.getBlue();
+            int g = candidate.greenChannel - c2.getGreen();
+            int b = candidate.blueChannel - c2.getBlue();
             double dist = Math.sqrt((((512 + rmean) * r * r) >> 8) + 4 * g * g + (((767 - rmean) * b * b) >> 8));
             if (dist < distance) {
-                closest = one.getValue();
+                closest = candidate;
                 distance = dist;
             }
         }
